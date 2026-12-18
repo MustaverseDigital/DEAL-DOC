@@ -22,6 +22,10 @@ Start using the DEAL Toolkit today and transform your tabletop game ideas into c
 - Full runtime source code included
     
 
+## Block Wiki (DEAL 3.0.0)
+- [Getting started and block wiki — 中文](wiki/index.html)
+- [Getting started and block wiki — English](wiki/en/index.html)
+
 ## Demo
 - [High Card](https://mustaversedigital.github.io/HighCard-Sample/ "https://mustaversedigital.github.io/HighCard-Sample/")
 

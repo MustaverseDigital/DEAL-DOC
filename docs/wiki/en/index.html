@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · DEAL</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topnav"><nav class="wrap"><span class="brand">DEAL</span><a href="../en/index.html" aria-current="page">Getting started</a><a href="../en/blocks.html">Block wiki</a><a class="lang" href="../index.html">中文</a></nav></header>
+<main class="wrap">
+<h1>Getting started</h1>
+<p class="lead">DEAL is a Unity framework for turn-based card games: the game flow is a state machine you can see, a card is a data asset, and scoring runs through Base × Multiplier. The six steps below follow the package's <code>Documentation/QUICKSTART.md</code>: install it, play a finished game, read how it is made, change a rule, then make a small game of your own.</p>
+<ol class="steps">
+<li><h2>Install the open edition</h2>
+<p>DEAL is a Unity package: package name <code>mustaverse.studio.deal</code>, version 3.0.0, Unity 2021.3 or later. It brings in TextMeshPro (<code>com.unity.textmeshpro</code>) and the Input System (<code>com.unity.inputsystem</code>). Add it with <code>Package Manager ▸ + ▸ Add package from git URL…</code> (the address is in section 1 of the package's <code>Documentation/QUICKSTART.md</code>), or copy the package folder into your project's <code>Packages/</code> folder.</p>
+<p>Then open <code>Tools ▸ DEAL ▸ Project Setup</code>. A new project lacks three things the sample scenes need; it shows which are missing and fixes the first two with one click:</p>
+<ul class="pathlist">
+<li>Text resources: without them every label shows as a magenta block. You can also import them with <code>Window ▸ TextMeshPro ▸ Import TMP Essential Resources</code>.</li>
+<li>The Input System package: without it each sample scene reports a missing script and its buttons cannot be clicked.</li>
+<li>Active Input Handling set to Both (or Input System): <code>Edit ▸ Project Settings ▸ Player ▸ Other Settings ▸ Active Input Handling</code>. Unity restarts the editor after this change.</li>
+</ul>
+</li>
+<li><h2>Play a finished game</h2>
+<p>Import "DEAL Samples" from <code>Package Manager ▸ DEAL ▸ Samples</code>; the samples land in <code>Assets/Samples/DEAL/&lt;version&gt;/DEAL Samples/</code>. Open <code>Blackjack/Blackjack.unity</code> and press Play: bet, then hit, stand or double against the house. Blackjack is made of framework blocks only, with no scripts of its own.</p>
+<p>While it runs, open <code>Tools ▸ DEAL ▸ Table</code>: every pile, card, stored value and the current flow state, without any art. It follows the game and marks what just changed.</p>
+<p>The other samples:</p>
+<ul class="pathlist">
+<li><code>CrazyEights/CrazyEights.unity</code>: you and three computer players; match the top card by suit or number, wild eights, draw two, skip and reverse; empty your hand to win.</li>
+<li><code>TexasHoldem/TexasHoldem.unity</code>: four seats, blinds, four betting rounds and a showdown.</li>
+<li><code>HighCard.unity</code>, <code>CardChange.unity</code>, <code>PatternEval.unity</code>: older small scenes for dealing, changing a card's suit or number and evaluating patterns, on the shared poker cards and flow pieces in <code>LegacyCasino/</code>.</li>
+</ul>
+<p>Each sample folder has a <code>README.md</code> that says what it shows and which blocks it uses. Every block in the block wiki also lists the samples that use it.</p>
+</li>
+<li><h2>Read how it is made on the Design Board</h2>
+<p>Everything about Blackjack is in <code>Blackjack/DataSO/</code>: the game <code>Blackjack_GlobalInfo</code>, the card source <code>Blackjack_Shoe</code>, the flow <code>Blackjack_Flow</code>, and the configured states and blocks in <code>State/</code>, <code>Action/</code> and <code>Condition/</code>.</p>
+<p>The easiest way to read it is the Design Board: open <code>Tools ▸ DEAL ▸ Game Info</code> and press "Open the Design Board" at the top of the window. If the open scene holds a game, the board shows it; otherwise pick <code>Blackjack_GlobalInfo</code> on the board. It has four tabs:</p>
+<ul class="pathlist">
+<li>Table: the card sources, piles and seats, and which cards do something special; while the game runs it shows live card counts and whose turn it is.</li>
+<li>Flow: the game flow as a chart; every state lists in plain sentences what happens when it is entered and where the game goes next.</li>
+<li>Blocks: every block, grouped by what you want to get done, with a search box.</li>
+<li>Check: mistakes that are easy to make and hard to see.</li>
+</ul>
+</li>
+<li><h2>Change a rule</h2>
+<p>Rules are fields on assets. Two to try:</p>
+<ul class="pathlist">
+<li>Start with more chips: select <code>Action/Player_StartsWith100</code> (a <code>ChangeValueAction</code>) and set Property Value to 500.</li>
+<li>Make the dealer stand earlier: select <code>Condition/DealerHas17OrMore</code> (a <code>ScoreMatchesNumberCondition</code>) and, in its rule, change Match Score to 16.</li>
+</ul>
+<p>Press Play again. No code changed and nothing needed to compile.</p>
+</li>
+<li><h2>Make a small game of your own</h2>
+<p>Every DEAL game has the same shape as Blackjack. Create the assets from the Project window (right-click ▸ <code>Create ▸ DEAL ▸ …</code>):</p>
+<ul class="pathlist">
+<li>Cards: <code>Create ▸ DEAL ▸ Data ▸ Card</code>. The 52 poker cards in the samples' <code>LegacyCasino/CommonSO/PokerCardSO/</code> are ready to use.</li>
+<li>A card source: <code>Create ▸ DEAL ▸ Data ▸ Tile</code>: the cards it holds, shuffled or not, and what happens when it runs out. <code>LegacyCasino/CommonSO/BasicTileSO</code> holds all 52.</li>
+<li>Piles: <code>Create ▸ DEAL ▸ Data ▸ Deck</code> for each kind of pile: a player's hand, a discard pile, a board.</li>
+<li>States: <code>Create ▸ DEAL ▸ FSM ▸ State</code> for each step of a round, filled with blocks from <code>Create ▸ DEAL ▸ FSM ▸ Action ▸ …</code>.</li>
+<li>The flow: <code>Create ▸ DEAL ▸ FSM ▸ State Machine</code>, one transition per state: its origin, its conditions (<code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ …</code>) and where to go when they are true or false.</li>
+<li>The game: <code>Create ▸ DEAL ▸ Data ▸ Global Info</code>: the number of players, the piles per player, the shared piles, the card sources and the flow.</li>
+</ul>
+<p>Last, open <code>Tools ▸ DEAL ▸ New Table Scene</code>, pick your game data (Global Info), set the seats, screen orientation and seed, and press Build. You get a playable table for that game: a seat and a hand per player, the game's shared piles and draw pile, and computer players in the other seats. Press Play, check the flow on the Design Board and watch it in the Table window.</p>
+<p class="note">Upright screens are a first draft: the seats are not yet fitted to them. Check the scene before using it.</p>
+</li>
+<li><h2>Find blocks</h2>
+<p>The <a href="blocks.html">block wiki</a> on this site lists every block with a search box. The package carries the same catalogue, generated from the code:</p>
+<ul class="pathlist">
+<li><code>Documentation/BLOCKS.md</code>, <code>Documentation/BLOCKS.zh-TW.md</code>: the catalogue for people.</li>
+<li><code>Documentation/Catalog/blocks.json</code>: the same catalogue for tools and AI agents.</li>
+<li><code>Documentation/QUICKSTART.md</code>: the full version of these steps, plus scoring, stored values, randomness and writing your own blocks.</li>
+</ul>
+</li>
+</ol>
+</main>
+<footer><div class="wrap">Taken from the DEAL open edition&#x27;s block catalogue (Documentation/Catalog/blocks.json) and package documents.</div></footer>
+</body>
+</html>

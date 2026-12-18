@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>積木 Wiki · DEAL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav"><nav class="wrap"><span class="brand">DEAL</span><a href="index.html">從哪裡開始</a><a href="blocks.html" aria-current="page">積木 Wiki</a><a class="lang" href="en/blocks.html">English</a></nav></header>
+<main class="wrap">
+<h1>積木 Wiki</h1>
+<p class="lead">DEAL 開源版的積木，依「想做什麼」分組。每一種積木都是一個資產：在 Project 視窗按右鍵 ▸ Create，照建立選單的路徑建立，再填欄位。付費版的積木只列名稱和一句說明。</p>
+<div class="toolbar"><input type="search" id="search" placeholder="搜尋積木名稱、說明或欄位名稱" aria-label="搜尋積木名稱、說明或欄位名稱"><div class="row"><label class="opt"><input type="radio" name="edition" value="all" checked><span>全部</span></label><label class="opt"><input type="radio" name="edition" value="open"><span>開源</span></label><label class="opt"><input type="radio" name="edition" value="paid"><span>付費</span></label><span class="count"><span id="count-open">62</span> 開源 / <span id="count-paid">15</span> 付費 · 顯示 <span id="shown-count">77</span></span></div></div>
+<p class="label">分組</p><ul class="toc"><li><a href="#group-1">準備牌局</a></li><li><a href="#group-2">發牌與抽牌</a></li><li><a href="#group-3">移牌、棄牌、回收</a></li><li><a href="#group-4">回合與流程</a></li><li><a href="#group-5">讓玩家做決定</a></li><li><a href="#group-6">判定與比較</a></li><li><a href="#group-7">計分</a></li><li><a href="#group-8">下注與籌碼</a></li><li><a href="#group-9">改變牌面</a></li><li><a href="#group-10">持續狀態</a></li><li><a href="#group-11">戰鬥單位與傷害</a></li><li><a href="#group-12">勝負</a></li><li><a href="#group-13">畫面表現</a></li><li><a href="#group-14">數值讀寫</a></li></ul>
+<section class="group" id="group-1"><h2>準備牌局</h2>
+<article class="block" id="block-ReshuffleSourceAction" data-edition="open" data-search="reshufflesourceaction 重整一個牌源（例如抽牌堆）：清除目前的選取，牌源設成重整時洗牌就重新洗牌；不會移動任何牌。 actorindex">
+<div class="head"><span class="name"><a href="#block-ReshuffleSourceAction">ReshuffleSourceAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">重整一個牌源（例如抽牌堆）：清除目前的選取，牌源設成重整時洗牌就重新洗牌；不會移動任何牌。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Deck ▸ Reshuffle Source</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>actorIndex</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+</section>
+<section class="group" id="group-2"><h2>發牌與抽牌</h2>
+<article class="block" id="block-DealPostAction" data-edition="open" data-search="dealpostaction 把 dealpreaction 選好的牌移走：從給牌方移到一個接收牌堆（手牌、桌面、棄牌堆），抽牌時方向相反，也可以一次分給多個牌堆。 mode subjectactorparams targetactorparams actiontype targets">
+<div class="head"><span class="name"><a href="#block-DealPostAction">DealPostAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">把 DealPreAction 選好的牌移走：從給牌方移到一個接收牌堆（手牌、桌面、棄牌堆），抽牌時方向相反，也可以一次分給多個牌堆。</p>
+<p class="notes"><span class="label">注意</span> 成對使用的後半：DealPreAction 負責挑牌，這個負責移牌。「給出去」和「拿過來」會通知畫面播放每張牌的動畫；「分給多個」不會逐張通知。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Deck ▸ Deal Post</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>mode</code><span class="ftype">CardMoveMode</span><span class="tip">Give To Target: subject&#x27;s pile → target pile. Take From Target: target pile → subject&#x27;s pile (a draw). Split Among Targets: subject&#x27;s pile → the piles in Targets.</span><span class="opts">選項: GiveToTarget · TakeFromTarget · SplitAmongTargets</span></li><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>targetActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Give / Take only: the other pile.</span></li><li><code>ActionType</code><span class="ftype">string</span><span class="tip">Give / Take only: name of the cue the screen gets for each card.</span></li><li><code>targets</code><span class="ftype">DealToDestTarget[]</span><span class="tip">Split Among Targets only: each receiving pile and how many cards it gets.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克、HighCard、CardChange、PatternEval</dd>
+</dl></article>
+<article class="block" id="block-DealPreAction" data-edition="open" data-search="dealpreaction 決定哪些牌要離開牌堆：最上面 n 張、隨機、全部或親手挑，挑自己的牌堆或別的牌堆皆可；之後由 dealpostaction 移牌。 subjectactorparams cardchoice pickfromanotherpile targetactorparams">
+<div class="head"><span class="name"><a href="#block-DealPreAction">DealPreAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">決定哪些牌要離開牌堆：最上面 N 張、隨機、全部或親手挑，挑自己的牌堆或別的牌堆皆可；之後由 DealPostAction 移牌。</p>
+<p class="notes"><span class="label">注意</span> 成對使用的前半：後面接 DealPostAction 來移牌。從別的牌堆挑牌時，DealPostAction 要設成「從目標拿過來」，兩邊的對象填一樣。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Deck ▸ Deal Pre</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Who chooses. Without Pick From Another Pile, the cards also come from this side&#x27;s pile.</span></li><li><code>cardChoice</code><span class="ftype">CardChoice</span></li><li><code>pickFromAnotherPile</code><span class="ftype">bool</span><span class="tip">On: the chooser picks out of the pile below instead of their own, e.g. the draw pile or an opponent&#x27;s hand.</span></li><li><code>targetActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Pick From Another Pile only: the pile the cards are picked out of.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克、HighCard、CardChange、PatternEval</dd>
+</dl></article>
+</section>
+<section class="group" id="group-3"><h2>移牌、棄牌、回收</h2>
+<article class="block" id="block-ClearDeckAction" data-edition="open" data-search="cleardeckaction 移除指定牌堆裡的所有牌，由 actor 欄位選擇清空誰的牌堆或哪個系統牌區。 actorparams">
+<div class="head"><span class="name"><a href="#block-ClearDeckAction">ClearDeckAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">移除指定牌堆裡的所有牌，由 actor 欄位選擇清空誰的牌堆或哪個系統牌區。</p>
+<p class="notes"><span class="label">注意</span> 牌會被刪除，不是移到棄牌堆。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Deck ▸ Clear Deck</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>actorParams</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-RecycleToTileAction" data-edition="open" data-search="recycletotileaction 把指定牌堆的牌收回牌源，之後可以再抽到；可選擇收回後重新洗牌，也可以把最新的幾張留在原地。 sourcedeckparams targettileindex shuffleafterrecycle keepnewest">
+<div class="head"><span class="name"><a href="#block-RecycleToTileAction">RecycleToTileAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">把指定牌堆的牌收回牌源，之後可以再抽到；可選擇收回後重新洗牌，也可以把最新的幾張留在原地。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Deck ▸ Recycle To Tile</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>sourceDeckParams</code><span class="ftype">ActionActorParams</span></li><li><code>targetTileIndex</code><span class="ftype">int</span></li><li><code>shuffleAfterRecycle</code><span class="ftype">bool</span></li><li><code>keepNewest</code><span class="ftype">int</span><span class="tip">How many of the newest cards stay on each pile. 1 keeps the top card of a discard pile in play.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、德州撲克</dd>
+</dl></article>
+</section>
+<section class="group" id="group-4"><h2>回合與流程</h2>
+<article class="block" id="block-RaiseFlowSignalEffect" data-edition="open" data-search="raiseflowsignaleffect 卡片效果發動時送出一個指定名稱的流程訊號（可帶一個數字），讓流程分岔去做額外的步驟，例如讓下一位玩家抽牌。 applytype signalname value">
+<div class="head"><span class="name"><a href="#block-RaiseFlowSignalEffect">RaiseFlowSignalEffect</a></span><span class="tag">卡片效果</span></div>
+<p class="summary">卡片效果發動時送出一個指定名稱的流程訊號（可帶一個數字），讓流程分岔去做額外的步驟，例如讓下一位玩家抽牌。</p>
+<p class="notes"><span class="label">注意</span> 搭配同名的 WaitEventCondition，放在結算這張牌的狀態離開時的轉換上：成立的那一邊去做額外的步驟。數字會以訊號名稱存在送出訊號的玩家牌堆上。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Effect ▸ Raise Flow Signal</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>applyType</code><span class="ftype">EffectApplyType</span><span class="opts">選項: OnHolderOnce · OnHolderPerCard · OnCard</span></li><li><code>signalName</code><span class="ftype">string</span><span class="tip">Name of the signal. A WaitEventCondition with the same name reacts to it.</span></li><li><code>value</code><span class="ftype">int</span><span class="tip">A number that travels with the signal, e.g. how many cards the next player draws.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">瘋狂八</dd>
+</dl></article>
+<article class="block" id="block-ChangePlayerAction" data-edition="open" data-search="changeplayeraction 把回合交給另一位玩家，由 actor 欄位指定誰成為當前玩家（下一位、上一位、指定座位等）。 actor">
+<div class="head"><span class="name"><a href="#block-ChangePlayerAction">ChangePlayerAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">把回合交給另一位玩家，由 actor 欄位指定誰成為當前玩家（下一位、上一位、指定座位等）。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Player ▸ Change Player</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>actor</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">瘋狂八、德州撲克</dd>
+</dl></article>
+<article class="block" id="block-ReversePlayerOrderAction" data-edition="open" data-search="reverseplayerorderaction 反轉出牌方向：「下一位」與「上一位」互換，直到再次反轉為止。">
+<div class="head"><span class="name"><a href="#block-ReversePlayerOrderAction">ReversePlayerOrderAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">反轉出牌方向：「下一位」與「上一位」互換，直到再次反轉為止。</p>
+<p class="notes"><span class="label">注意</span> 只有兩位玩家時，回合仍然交給另一位。用重新開始啟動的新一局會回到原本的方向。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Player ▸ Reverse Player Order</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+<dt class="label">用到它的範例</dt><dd class="samples">瘋狂八</dd>
+</dl></article>
+<article class="block" id="block-SendFlowSignalAction" data-edition="open" data-search="sendflowsignalaction 送出一個指定名稱的流程訊號（可附一段文字），由同名的 waiteventcondition 或內建處理接收。 eventname text">
+<div class="head"><span class="name"><a href="#block-SendFlowSignalAction">SendFlowSignalAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">送出一個指定名稱的流程訊號（可附一段文字），由同名的 WaitEventCondition 或內建處理接收。</p>
+<p class="notes"><span class="label">注意</span> 搭配同名的 WaitEventCondition 使用。要從卡片送出同樣的訊號請用 RaiseFlowSignalEffect。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Event ▸ Send Flow Signal</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>eventName</code><span class="ftype">string</span></li><li><code>text</code><span class="ftype">string</span><span class="tip">Optional text sent along with the signal.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-SetSystemLockAction" data-edition="open" data-search="setsystemlockaction 手動開啟或關閉系統等待鎖；鎖開著時 endofsystemlockcondition 不會成立。 locked">
+<div class="head"><span class="name"><a href="#block-SetSystemLockAction">SetSystemLockAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">手動開啟或關閉系統等待鎖；鎖開著時 EndOfSystemLockCondition 不會成立。</p>
+<p class="notes"><span class="label">注意</span> 鎖關閉後 EndOfSystemLockCondition 才會成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Event ▸ Set System Lock</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>locked</code><span class="ftype">bool</span><span class="tip">On: the flow waits at transitions that check EndOfSystemLockCondition. Off: it may go on.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">HighCard</dd>
+</dl></article>
+<article class="block" id="block-WaitSecondsAction" data-edition="open" data-search="waitsecondsaction 讓遊戲流程暫停指定秒數，前提是下一個轉換有檢查 endofsystemlockcondition；畫面上不會顯示倒數。 countdown">
+<div class="head"><span class="name"><a href="#block-WaitSecondsAction">WaitSecondsAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">讓遊戲流程暫停指定秒數，前提是下一個轉換有檢查 EndOfSystemLockCondition；畫面上不會顯示倒數。</p>
+<p class="notes"><span class="label">注意</span> 在離開這個狀態的轉換上搭配 EndOfSystemLockCondition。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Event ▸ Wait Seconds</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>countDown</code><span class="ftype">float</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克、HighCard、CardChange、PatternEval</dd>
+</dl></article>
+<article class="block" id="block-EndOfSystemLockCondition" data-edition="open" data-search="endofsystemlockcondition 系統等待鎖（一開始是鎖上的）已解除時成立：計時結束、移動的牌排好了，或有動作、訊號把它解開。">
+<div class="head"><span class="name"><a href="#block-EndOfSystemLockCondition">EndOfSystemLockCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">系統等待鎖（一開始是鎖上的）已解除時成立：計時結束、移動的牌排好了，或有動作、訊號把它解開。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ End Of System Lock</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克、HighCard、PatternEval</dd>
+</dl></article>
+<article class="block" id="block-PlayerInputDoneCondition" data-edition="open" data-search="playerinputdonecondition 沒有人還在選牌、也沒有對話框在等回答時成立；不代表回合已經換到下一位玩家。">
+<div class="head"><span class="name"><a href="#block-PlayerInputDoneCondition">PlayerInputDoneCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">沒有人還在選牌、也沒有對話框在等回答時成立；不代表回合已經換到下一位玩家。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Player Input Done</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+<dt class="label">用到它的範例</dt><dd class="samples">瘋狂八、HighCard</dd>
+</dl></article>
+<article class="block" id="block-WaitEventCondition" data-edition="open" data-search="waiteventcondition 指定名稱的訊號（例如對話框的回答或流程訊號）送到後成立，可設成任何人送來即可，或每位指定玩家都要送；訊號隨即被用掉。 eventname from targetactorparams">
+<div class="head"><span class="name"><a href="#block-WaitEventCondition">WaitEventCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">指定名稱的訊號（例如對話框的回答或流程訊號）送到後成立，可設成任何人送來即可，或每位指定玩家都要送；訊號隨即被用掉。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Wait Event</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>eventName</code><span class="ftype">string</span></li><li><code>from</code><span class="ftype">WaitEventFrom</span><span class="tip">Anyone: one signal is enough. Every Chosen Player: each of the players below has to send it, e.g. all of them answering a dialog.</span><span class="opts">選項: Anyone · EveryChosenPlayer</span></li><li><code>targetActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Every Chosen Player only: the players who all have to send the signal.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克</dd>
+</dl></article>
+</section>
+<section class="group" id="group-5"><h2>讓玩家做決定</h2>
+<article class="block" id="block-ShowDialogAction" data-edition="open" data-search="showdialogaction 對指定玩家開啟對話框（確認、單選、滑桿、下拉或限時），並把回答存在玩家身上。 targetactorparams dialogtype dialogkey callbackactionname displaytext dialogpropertiesarray">
+<div class="head"><span class="name"><a href="#block-ShowDialogAction">ShowDialogAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">對指定玩家開啟對話框（確認、單選、滑桿、下拉或限時），並把回答存在玩家身上。</p>
+<p class="notes"><span class="label">注意</span> 搭配 WaitEventCondition 使用，名稱填回呼名稱；要等多位玩家都回答時，把它設成「每位指定玩家」。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ UI ▸ Show Dialog</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>targetActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>dialogType</code><span class="ftype">DialogType</span><span class="opts">選項: Confirm · SingleSelect · IntSlider · SingleDropdown · Timed</span></li><li><code>dialogKey</code><span class="ftype">string</span></li><li><code>callbackActionName</code><span class="ftype">string</span></li><li><code>displayText</code><span class="ftype">string[]</span></li><li><code>dialogPropertiesArray</code><span class="ftype">DialogPropertyArray</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克、HighCard</dd>
+</dl></article>
+</section>
+<section class="group" id="group-6"><h2>判定與比較</h2>
+<article class="block" id="block-ChanceCondition" data-edition="open" data-search="chancecondition 以指定的百分比機率成立；用遊戲的種子亂數擲骰，重播時結果相同。 percent">
+<div class="head"><span class="name"><a href="#block-ChanceCondition">ChanceCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">以指定的百分比機率成立；用遊戲的種子亂數擲骰，重播時結果相同。</p>
+<p class="notes"><span class="label">注意</span> 預覽時不會擲骰，預覽會把這個效果標成事先無法得知。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Chance</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>percent</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-CheckCardCountCondition" data-edition="open" data-search="checkcardcountcondition 檢查的牌張數與門檻的比較成立時成立，例如出牌不超過 3 張。 comparison count">
+<div class="head"><span class="name"><a href="#block-CheckCardCountCondition">CheckCardCountCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">檢查的牌張數與門檻的比較成立時成立，例如出牌不超過 3 張。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Card Count</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li><li><code>count</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-CompositePatternCondition" data-edition="open" data-search="compositepatterncondition 讀玩家最近一次評估的整手牌型，不是這個特性自己檢查的牌：同花色、同點數、連號的需求符合時成立，可設全部或任一，也可反向。 combine invert requirements">
+<div class="head"><span class="name"><a href="#block-CompositePatternCondition">CompositePatternCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">讀玩家最近一次評估的整手牌型，不是這個特性自己檢查的牌：同花色、同點數、連號的需求符合時成立，可設全部或任一，也可反向。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Composite Pattern</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>combine</code><span class="ftype">CombineMode</span><span class="tip">All = every requirement must hold (AND). Any = at least one holds (OR).</span><span class="opts">選項: All · Any</span></li><li><code>invert</code><span class="ftype">bool</span><span class="tip">Invert the final result. Combine=Any + Invert = &quot;none of these patterns&quot; (the High Card gate).</span></li><li><code>requirements</code><span class="ftype">List&lt;PatternRequirement&gt;</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-NumberChainCondition" data-edition="open" data-search="numberchaincondition 只看交給這個特性的牌：裡面有達到指定長度的連號時成立，並把效果的目標縮小成連號裡的牌。 minlength">
+<div class="head"><span class="name"><a href="#block-NumberChainCondition">NumberChainCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">只看交給這個特性的牌：裡面有達到指定長度的連號時成立，並把效果的目標縮小成連號裡的牌。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Number Chain</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>minLength</code><span class="ftype">int</span><span class="tip">Minimum chain length (distinct consecutive numbers) for the condition to pass.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-NumberMatchCondition" data-edition="open" data-search="numbermatchcondition 只看交給這個特性的牌：同一點數（指定的，或張數最多的）達到所需張數時成立，並把效果的目標縮小成這些牌。 requirednumber minstack">
+<div class="head"><span class="name"><a href="#block-NumberMatchCondition">NumberMatchCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">只看交給這個特性的牌：同一點數（指定的，或張數最多的）達到所需張數時成立，並把效果的目標縮小成這些牌。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Number Match</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>requiredNumber</code><span class="ftype">int</span><span class="tip">Required number. 0 = any number — picks the most frequent (ties → lowest number).</span></li><li><code>minStack</code><span class="ftype">int</span><span class="tip">Minimum number of cards sharing the number for the condition to pass.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-SiblingTraitFiredCondition" data-edition="open" data-search="siblingtraitfiredcondition 看同一張卡上排在前面的特性這次有沒有觸發：主特性有觸發、沒觸發，或任一其他特性有觸發。 mode mincount">
+<div class="head"><span class="name"><a href="#block-SiblingTraitFiredCondition">SiblingTraitFiredCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">看同一張卡上排在前面的特性這次有沒有觸發：主特性有觸發、沒觸發，或任一其他特性有觸發。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Sibling Trait Fired</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>mode</code><span class="ftype">Mode</span><span class="opts">選項: PrimaryFired · PrimaryNotFired · AnyOtherFired</span></li><li><code>minCount</code><span class="ftype">int</span><span class="tip">AnyOtherFired:至少要有幾個其他特性觸發。</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-SuitMatchCondition" data-edition="open" data-search="suitmatchcondition 只看交給這個特性的牌：同一花色（指定的，或張數最多的）達到所需張數時成立，也可要求每一張都同花色；並把效果的目標縮小成這些牌。 requiredsuit minstack everycardmustmatch">
+<div class="head"><span class="name"><a href="#block-SuitMatchCondition">SuitMatchCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">只看交給這個特性的牌：同一花色（指定的，或張數最多的）達到所需張數時成立，也可要求每一張都同花色；並把效果的目標縮小成這些牌。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Suit Match</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>requiredSuit</code><span class="ftype">PokerSuit</span><span class="tip">Required suit. None = any suit — picks the most-stacked.</span><span class="opts">選項: Spade · Heart · Diamond · Club · Joker · None</span></li><li><code>minStack</code><span class="ftype">int</span><span class="tip">Minimum number of cards sharing the suit for the condition to pass.</span></li><li><code>everyCardMustMatch</code><span class="ftype">bool</span><span class="tip">On: every card handed in has to be of that suit (a card with no suit, such as a joker, fails). Replaces the former All Same Suit condition.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-NumberChainStatusCondition" data-edition="open" data-search="numberchainstatuscondition 狀態用：擁有者評估的那手牌裡最長的連號長度與門檻比較成立時成立。 minlength comparison">
+<div class="head"><span class="name"><a href="#block-NumberChainStatusCondition">NumberChainStatusCondition</a></span><span class="tag">狀態觸發條件</span></div>
+<p class="summary">狀態用：擁有者評估的那手牌裡最長的連號長度與門檻比較成立時成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Status ▸ Condition ▸ Number Chain</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>minLength</code><span class="ftype">int</span><span class="tip">Chain-length threshold compared against the longest number chain.</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-NumberMatchStatusCondition" data-edition="open" data-search="numbermatchstatuscondition 狀態用：擁有者評估的那手牌裡，同一點數（指定的，或張數最多的）的張數與門檻比較成立時成立。 requirednumber minstack comparison">
+<div class="head"><span class="name"><a href="#block-NumberMatchStatusCondition">NumberMatchStatusCondition</a></span><span class="tag">狀態觸發條件</span></div>
+<p class="summary">狀態用：擁有者評估的那手牌裡，同一點數（指定的，或張數最多的）的張數與門檻比較成立時成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Status ▸ Condition ▸ Number Match</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>requiredNumber</code><span class="ftype">int</span><span class="tip">Number to inspect. 0 = use the best (most-stacked) number.</span></li><li><code>minStack</code><span class="ftype">int</span><span class="tip">Stack threshold compared against the number&#x27;s card count.</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-SuitMatchStatusCondition" data-edition="open" data-search="suitmatchstatuscondition 狀態用：擁有者評估的那手牌裡，同一花色（指定的，或張數最多的）的張數與門檻比較成立時成立。 requiredsuit minstack comparison">
+<div class="head"><span class="name"><a href="#block-SuitMatchStatusCondition">SuitMatchStatusCondition</a></span><span class="tag">狀態觸發條件</span></div>
+<p class="summary">狀態用：擁有者評估的那手牌裡，同一花色（指定的，或張數最多的）的張數與門檻比較成立時成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Status ▸ Condition ▸ Suit Match</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>requiredSuit</code><span class="ftype">PokerSuit</span><span class="tip">Suit to inspect. None = use the best (most-stacked) suit.</span><span class="opts">選項: Spade · Heart · Diamond · Club · Joker · None</span></li><li><code>minStack</code><span class="ftype">int</span><span class="tip">Stack threshold compared against the suit&#x27;s card count.</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-CombineEvalScoreAction" data-edition="open" data-search="combineevalscoreaction 合併主牌區與其他牌區的牌，以指定的計分方式評估這一手，存下分數與圖案；計分方式是撲克牌型時，名次與牌型才有意義。 main candidates subjectcounter subjectcounterparams propertyname useseparatepropertyowner propertyowneractor">
+<div class="head"><span class="name"><a href="#block-CombineEvalScoreAction">CombineEvalScoreAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">合併主牌區與其他牌區的牌，以指定的計分方式評估這一手，存下分數與圖案；計分方式是撲克牌型時，名次與牌型才有意義。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Scoring ▸ Combine Eval Score</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>main</code><span class="ftype">Argument</span></li><li><code>candidates</code><span class="ftype">Argument[]</span></li><li><code>subjectCounter</code><span class="ftype">ScoreCounterSO</span></li><li><code>subjectCounterParams</code><span class="ftype">int[]</span></li><li><code>propertyName</code><span class="ftype">string</span></li><li><code>useSeparatePropertyOwner</code><span class="ftype">bool</span><span class="tip">When true, write CombinedScore / myRank / myRankCategory / myFlushSuit to the holder resolved from propertyOwnerActor instead of mainDeck. Use to keep card source on a community pool while routing scoring scratch onto LocalPlayer.</span></li><li><code>propertyOwnerActor</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">德州撲克、PatternEval</dd>
+</dl></article>
+<article class="block" id="block-CheckDeckCountCondition" data-edition="open" data-search="checkdeckcountcondition 所有指定牌堆的張數都剛好等於設定值時成立。 subjectactorparams count">
+<div class="head"><span class="name"><a href="#block-CheckDeckCountCondition">CheckDeckCountCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">所有指定牌堆的張數都剛好等於設定值時成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Check Deck Count</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>count</code><span class="ftype">int</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八</dd>
+</dl></article>
+<article class="block" id="block-CompareCardWithPileTopCondition" data-edition="open" data-search="comparecardwithpiletopcondition 指定玩家挑的牌（或他牌堆裡任一張）能接在某個牌堆最上面那張牌上時成立：同花色、同點數、較大或較小，依勾選而定。 subjectactorparams subjectcheckscale subjectscope pileactorparams pileend matchrules rankcounter alwaysplayablenumbers passwhenpileempty suitoverrideactorparams suitoverridekey">
+<div class="head"><span class="name"><a href="#block-CompareCardWithPileTopCondition">CompareCardWithPileTopCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">指定玩家挑的牌（或他牌堆裡任一張）能接在某個牌堆最上面那張牌上時成立：同花色、同點數、較大或較小，依勾選而定。</p>
+<p class="notes"><span class="label">注意</span> 把範圍設成整個牌堆、搭配「任一張」，就是在問「這位玩家有沒有牌可出」。「永遠可出的點數」就是萬用牌。玩家指定的花色可以取代最上面那張牌的花色。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Compare Card With Pile Top</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Whose cards are checked.</span></li><li><code>subjectCheckScale</code><span class="ftype">CheckScale</span><span class="tip">Current Buffer: the cards the player has picked. Whole Deck: every card in the pile.</span><span class="opts">選項: CurrentBuffer · WholeDeck</span></li><li><code>subjectScope</code><span class="ftype">CardMatchScope</span><span class="tip">Every Card: all checked cards must match. Any Card: one match is enough.</span><span class="opts">選項: EveryCard · AnyCard</span></li><li><code>pileActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">The pile the cards would be played onto.</span></li><li><code>pileEnd</code><span class="ftype">PileEnd</span><span class="tip">Last Placed: the most recently added card (discard pile). Draw Side: the card a draw from the top would take.</span><span class="opts">選項: LastPlaced · DrawSide</span></li><li><code>matchRules</code><span class="ftype">CardMatchRule</span><span class="tip">Tick every way a card may match. One of them is enough.</span><span class="opts">選項: None · SameSuit · SameNumber · HigherNumber · LowerNumber</span></li><li><code>rankCounter</code><span class="ftype">ScoreCounterSO</span><span class="tip">Optional. Higher / lower compare with this counter&#x27;s value of each card instead of the printed number, e.g. a number table that puts the ace on top.</span></li><li><code>alwaysPlayableNumbers</code><span class="ftype">int[]</span><span class="tip">Card numbers that may always be played, whatever is on the pile (the 8 in crazy eights).</span></li><li><code>passWhenPileEmpty</code><span class="ftype">bool</span><span class="tip">What an empty pile answers: true lets any card start the pile.</span></li><li><code>suitOverrideActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Optional. The player or pile that carries a named suit. Leave the key empty to always follow the top card.</span></li><li><code>suitOverrideKey</code><span class="ftype">string</span><span class="tip">Name of a whole-number value holding the suit to follow (0 spade, 1 heart, 2 diamond, 3 club). A negative or missing value means: follow the top card.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">瘋狂八</dd>
+</dl></article>
+<article class="block" id="block-CompareScoreCondition" data-edition="open" data-search="comparescorecondition 一方的牌分與另一方（或每一個指定牌堆）的牌分比較（大於、小於、等於）成立時成立；雙方的計分方式與取牌範圍各自設定。 subjectactorparams subjectcheckscale subjectcounter subjectcounterparams comparetype control controlactorparams controlcheckscale controlcounter controlcounterparams">
+<div class="head"><span class="name"><a href="#block-CompareScoreCondition">CompareScoreCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">一方的牌分與另一方（或每一個指定牌堆）的牌分比較（大於、小於、等於）成立時成立；雙方的計分方式與取牌範圍各自設定。</p>
+<p class="notes"><span class="label">注意</span> 選「每一個指定牌堆」時不會和自己的牌堆比，所以「比每位玩家都大」才有可能成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Compare Score</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>subjectCheckScale</code><span class="ftype">CheckScale</span><span class="opts">選項: CurrentBuffer · WholeDeck</span></li><li><code>subjectCounter</code><span class="ftype">ScoreCounterSO</span></li><li><code>subjectCounterParams</code><span class="ftype">int[]</span></li><li><code>compareType</code><span class="ftype">ComparePatternType</span><span class="opts">選項: None · PointLarger · PointEqual · PointSmaller</span></li><li><code>control</code><span class="ftype">ScoreControlScope</span><span class="tip">First Pile: compare with the other side&#x27;s first pile. Every Chosen Pile: the comparison has to hold against each pile of the other side (the first side&#x27;s own pile is left out).</span><span class="opts">選項: FirstPile · EveryChosenPile</span></li><li><code>controlActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>controlCheckScale</code><span class="ftype">CheckScale</span><span class="opts">選項: CurrentBuffer · WholeDeck</span></li><li><code>controlCounter</code><span class="ftype">ScoreCounterSO</span></li><li><code>controlCounterParams</code><span class="ftype">int[]</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、HighCard</dd>
+</dl></article>
+<article class="block" id="block-ScoreMatchesNumberCondition" data-edition="open" data-search="scorematchesnumbercondition 牌分對上固定的目標數字時成立：任何一組規則通過即可，一組通過是指組內每條規則的牌分與各自的數字比較都成立。 rulesets">
+<div class="head"><span class="name"><a href="#block-ScoreMatchesNumberCondition">ScoreMatchesNumberCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">牌分對上固定的目標數字時成立：任何一組規則通過即可，一組通過是指組內每條規則的牌分與各自的數字比較都成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Score Matches Number</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>ruleSets</code><span class="ftype">MatchRuleSet[]</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點</dd>
+</dl></article>
+</section>
+<section class="group" id="group-7"><h2>計分</h2>
+<article class="block paid" id="block-AmplifyPrimaryEffect" data-edition="paid" data-search="amplifyprimaryeffect 把這張卡的主特性這次對指定分數加上的量，再額外加上一個百分比。">
+<div class="head"><span class="name"><a href="#block-AmplifyPrimaryEffect">AmplifyPrimaryEffect</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">把這張卡的主特性這次對指定分數加上的量，再額外加上一個百分比。</p>
+</article>
+<article class="block" id="block-ModifyScoreOnHolderEffect" data-edition="open" data-search="modifyscoreonholdereffect 改變持牌者的指定分數：加、減、乘、除、設定，或乘上千分比倍率（1500 = ×1.5）。 applytype scorekey scoreoperation scorevalue displaycolor">
+<div class="head"><span class="name"><a href="#block-ModifyScoreOnHolderEffect">ModifyScoreOnHolderEffect</a></span><span class="tag">卡片效果</span></div>
+<p class="summary">改變持牌者的指定分數：加、減、乘、除、設定，或乘上千分比倍率（1500 = ×1.5）。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Effect ▸ Modify Score On Holder</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>applyType</code><span class="ftype">EffectApplyType</span><span class="opts">選項: OnHolderOnce · OnHolderPerCard · OnCard</span></li><li><code>scoreKey</code><span class="ftype">string</span></li><li><code>scoreOperation</code><span class="ftype">NumberModifyType</span><span class="opts">選項: Add · Minus · Multiply · Divide · Set · ScalePermille</span></li><li><code>scoreValue</code><span class="ftype">int</span></li><li><code>displayColor</code><span class="ftype">Color</span></li></ul></dd>
+</dl></article>
+<article class="block paid" id="block-PrimaryEngineEffect" data-edition="paid" data-search="primaryengineeffect 在主特性結算前強化它：指定種類的產出數值變大、狀態多疊幾層，或多選幾個目標。">
+<div class="head"><span class="name"><a href="#block-PrimaryEngineEffect">PrimaryEngineEffect</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">在主特性結算前強化它：指定種類的產出數值變大、狀態多疊幾層，或多選幾個目標。</p>
+</article>
+<article class="block paid" id="block-RetriggerTraitEffect" data-edition="paid" data-search="retriggertraiteffect 讓這張卡這次已經觸發的主特性再結算指定次數。">
+<div class="head"><span class="name"><a href="#block-RetriggerTraitEffect">RetriggerTraitEffect</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">讓這張卡這次已經觸發的主特性再結算指定次數。</p>
+</article>
+<article class="block" id="block-AwardPointToWinnerAction" data-edition="open" data-search="awardpointtowinneraction 比較雙方的一個儲存數值或牌分，把較大（或較小）那方的計數加 1，平手時雙方各加 1；這是給分的動作，不是判斷條件。 compare subjectactorparams subjectpropertyname subjectcheckscale subjectcounter subjectcounterparams comparetype controlactorparams controlpropertyname controlcheckscale controlcounter controlcounterparams outputpropertyname">
+<div class="head"><span class="name"><a href="#block-AwardPointToWinnerAction">AwardPointToWinnerAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">比較雙方的一個儲存數值或牌分，把較大（或較小）那方的計數加 1，平手時雙方各加 1；這是給分的動作，不是判斷條件。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Scoring ▸ Award Point To Winner</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>compare</code><span class="ftype">AwardPointBasis</span><span class="tip">Stored Value: compare one stored whole number on each side. Card Score: compare each side&#x27;s cards, scored by a counter.</span><span class="opts">選項: StoredValue · CardScore</span></li><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>subjectPropertyName</code><span class="ftype">string</span><span class="tip">Stored Value only: name of the first side&#x27;s value.</span></li><li><code>subjectCheckScale</code><span class="ftype">CheckScale</span><span class="tip">Card Score only: which of the first side&#x27;s cards are scored, and how.</span><span class="opts">選項: CurrentBuffer · WholeDeck</span></li><li><code>subjectCounter</code><span class="ftype">ScoreCounterSO</span></li><li><code>subjectCounterParams</code><span class="ftype">int[]</span></li><li><code>compareType</code><span class="ftype">ComparePatternType</span><span class="opts">選項: None · PointLarger · PointEqual · PointSmaller</span></li><li><code>controlActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>controlPropertyName</code><span class="ftype">string</span><span class="tip">Stored Value only: name of the second side&#x27;s value.</span></li><li><code>controlCheckScale</code><span class="ftype">CheckScale</span><span class="tip">Card Score only: which of the second side&#x27;s cards are scored, and how.</span><span class="opts">選項: CurrentBuffer · WholeDeck</span></li><li><code>controlCounter</code><span class="ftype">ScoreCounterSO</span></li><li><code>controlCounterParams</code><span class="ftype">int[]</span></li><li><code>outputPropertyName</code><span class="ftype">string</span><span class="tip">Name of the tally that gets the point. A tally that does not exist yet starts at 0.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-TriggerHandModifierAction" data-edition="open" data-search="triggerhandmodifieraction 依指定的時機結算手牌中選定卡片的特性，條件成立的效果都會套用。 modifierhandparams modifiercardchoice modifiertype targethandparams">
+<div class="head"><span class="name"><a href="#block-TriggerHandModifierAction">TriggerHandModifierAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">依指定的時機結算手牌中選定卡片的特性，條件成立的效果都會套用。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Scoring ▸ Trigger Hand Modifier</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>modifierHandParams</code><span class="ftype">ActionActorParams</span></li><li><code>modifierCardChoice</code><span class="ftype">CardChoice</span></li><li><code>modifierType</code><span class="ftype">ModifierType</span><span class="opts">選項: ApplyOnEndOfTurn · ApplyOnClick · ApplyBeforeEndOfTurn</span></li><li><code>targetHandParams</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">瘋狂八</dd>
+</dl></article>
+<article class="block" id="block-GivenMinusSumNumberCounterSO" data-edition="open" data-search="givenminussumnumbercounterso 從起始數字減去牌的總和，用於倒數式計分；起始數字取自使用它的積木的第一個計分參數。">
+<div class="head"><span class="name"><a href="#block-GivenMinusSumNumberCounterSO">GivenMinusSumNumberCounterSO</a></span><span class="tag">計分方式</span></div>
+<p class="summary">從起始數字減去牌的總和，用於倒數式計分；起始數字取自使用它的積木的第一個計分參數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Scoring ▸ Counter ▸ Given Minus Sum Number</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+</dl></article>
+<article class="block" id="block-MaxCounterSO" data-edition="open" data-search="maxcounterso 取單張最高的分數。">
+<div class="head"><span class="name"><a href="#block-MaxCounterSO">MaxCounterSO</a></span><span class="tag">計分方式</span></div>
+<p class="summary">取單張最高的分數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Scoring ▸ Counter ▸ Max</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+</dl></article>
+<article class="block" id="block-MinCounterSO" data-edition="open" data-search="mincounterso 取單張最低的分數。">
+<div class="head"><span class="name"><a href="#block-MinCounterSO">MinCounterSO</a></span><span class="tag">計分方式</span></div>
+<p class="summary">取單張最低的分數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Scoring ▸ Counter ▸ Min</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+</dl></article>
+<article class="block" id="block-NumberTableCounterSO" data-edition="open" data-search="numbertablecounterso 依「點數 → 分數」的對照表把牌加總；某個點數可以有第二個分數，總和會超過上限時改用它，例如 a 算 11 或 1。 numbertraitname table limit">
+<div class="head"><span class="name"><a href="#block-NumberTableCounterSO">NumberTableCounterSO</a></span><span class="tag">計分方式</span></div>
+<p class="summary">依「點數 → 分數」的對照表把牌加總；某個點數可以有第二個分數，總和會超過上限時改用它，例如 A 算 11 或 1。</p>
+<p class="notes"><span class="label">注意</span> 對照表裡沒有的點數，分數就是點數本身。上限填 0 時不會使用第二個分數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Scoring ▸ Counter ▸ Number Table</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>numberTraitName</code><span class="ftype">string</span><span class="tip">Name of the number trait on the cards. The standard deck uses PokerNumber.</span></li><li><code>table</code><span class="ftype">Entry[]</span><span class="tip">One row per card number that is not simply worth its own number.</span></li><li><code>limit</code><span class="ftype">int</span><span class="tip">The total the second values try to stay within (21 for twenty-one). 0 = never use second values.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點</dd>
+</dl></article>
+<article class="block" id="block-PokerEvalCounterSO" data-edition="open" data-search="pokerevalcounterso 以傳統撲克牌型為一手牌評分，數字越小牌越大。">
+<div class="head"><span class="name"><a href="#block-PokerEvalCounterSO">PokerEvalCounterSO</a></span><span class="tag">計分方式</span></div>
+<p class="summary">以傳統撲克牌型為一手牌評分，數字越小牌越大。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Poker ▸ Poker Eval Counter</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+<dt class="label">用到它的範例</dt><dd class="samples">德州撲克、PatternEval</dd>
+</dl></article>
+<article class="block" id="block-SumNumberCounterSO" data-edition="open" data-search="sumnumbercounterso 把每張牌的分數加總。最常用的計分方式。">
+<div class="head"><span class="name"><a href="#block-SumNumberCounterSO">SumNumberCounterSO</a></span><span class="tag">計分方式</span></div>
+<p class="summary">把每張牌的分數加總。最常用的計分方式。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Scoring ▸ Counter ▸ Sum Number</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+<dt class="label">用到它的範例</dt><dd class="samples">HighCard</dd>
+</dl></article>
+</section>
+<section class="group" id="group-8"><h2>下注與籌碼</h2>
+<article class="block" id="block-PayOutPotAction" data-edition="open" data-search="payoutpotaction 把底池清空付給贏家：列出的每一位，或只付給其中某個數值最好的那幾位；贏家不只一位時平分。 pot potproperty candidates chipsproperty winners rankproperty foldedproperty">
+<div class="head"><span class="name"><a href="#block-PayOutPotAction">PayOutPotAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">把底池清空付給贏家：列出的每一位，或只付給其中某個數值最好的那幾位；贏家不只一位時平分。</p>
+<p class="notes"><span class="label">注意</span> 分不盡的籌碼依序各給排在前面的贏家一個。已棄牌或已淘汰的玩家不會分到。只處理一個底池，不含全下時的邊池。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Betting ▸ Pay Out Pot</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>pot</code><span class="ftype">ActionActorParams</span><span class="tip">The pile that holds the pot.</span></li><li><code>potProperty</code><span class="ftype">string</span><span class="tip">Name of the whole-number value on that pile that holds the pot.</span></li><li><code>candidates</code><span class="ftype">ActionActorParams[]</span><span class="tip">Who can be paid. One row may name several, e.g. every player; list two rows to share a pot between a player and the house.</span></li><li><code>chipsProperty</code><span class="ftype">string</span><span class="tip">Name of the whole-number value that holds a winner&#x27;s chips.</span></li><li><code>winners</code><span class="ftype">Winners</span><span class="tip">Everyone Listed: all of them win. Highest / Lowest Value: only the best of them win.</span><span class="opts">選項: EveryoneListed · HighestValue · LowestValue</span></li><li><code>rankProperty</code><span class="ftype">string</span><span class="tip">Highest / Lowest Value: name of the value that is compared, e.g. a hand score stored earlier.</span></li><li><code>foldedProperty</code><span class="ftype">string</span><span class="tip">Optional. Anyone whose value of this name is 1 or more has folded and is left out.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、德州撲克</dd>
+</dl></article>
+<article class="block" id="block-PlaceBetAction" data-edition="open" data-search="placebetaction 一步把籌碼從下注者移到底池，付出的不會超過持有的：手填的數量、某個儲存的數量、跟到最高注額，或全下。 bettor chipsproperty pot potproperty betproperty amount fixedamount amountfrom amountproperty matchagainst">
+<div class="head"><span class="name"><a href="#block-PlaceBetAction">PlaceBetAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">一步把籌碼從下注者移到底池，付出的不會超過持有的：手填的數量、某個儲存的數量、跟到最高注額，或全下。</p>
+<p class="notes"><span class="label">注意</span> 數值積木也能這邊減、那邊加，但要分兩步，而且沒有上限。籌碼、底池和每個人這一輪已下的注都是整數數值，由欄位指定名稱。加注就是先跟注、再下一次注。新的一輪開始時，要把每個人已下的注設回 0。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Betting ▸ Place Bet</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>bettor</code><span class="ftype">ActionActorParams</span><span class="tip">Who pays. When this names several, each of them pays the amount (an ante).</span></li><li><code>chipsProperty</code><span class="ftype">string</span><span class="tip">Name of the whole-number value that holds the bettor&#x27;s chips.</span></li><li><code>pot</code><span class="ftype">ActionActorParams</span><span class="tip">The pile that holds the pot.</span></li><li><code>potProperty</code><span class="ftype">string</span><span class="tip">Name of the whole-number value on that pile that holds the pot.</span></li><li><code>betProperty</code><span class="ftype">string</span><span class="tip">Name of the value on the bettor that adds up what they have put in this round. Leave empty to not keep count; Match Highest Bet and the round-over condition need it.</span></li><li><code>amount</code><span class="ftype">Amount</span><span class="tip">How much is bet. Whatever the answer, it stops at what the bettor holds.</span><span class="opts">選項: Fixed · StoredValue · MatchHighestBet · Everything</span></li><li><code>fixedAmount</code><span class="ftype">int</span><span class="tip">Fixed: the number of chips.</span></li><li><code>amountFrom</code><span class="ftype">ActionActorParams</span><span class="tip">Stored Value: whose value holds the amount.</span></li><li><code>amountProperty</code><span class="ftype">string</span><span class="tip">Stored Value: name of the value, e.g. the callback name of the dialog that asked for the bet.</span></li><li><code>matchAgainst</code><span class="ftype">ActionActorParams</span><span class="tip">Match Highest Bet: whose bets are looked at to find the highest. Usually every player.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、德州撲克</dd>
+</dl></article>
+<article class="block" id="block-BettingRoundOverCondition" data-edition="open" data-search="bettingroundovercondition 這一輪下注沒有人還欠注時成立：一次看所有玩家，還在局內的每一位都已跟到最高注額、已全下，或已棄牌。 players betproperty chipsproperty foldedproperty actedproperty">
+<div class="head"><span class="name"><a href="#block-BettingRoundOverCondition">BettingRoundOverCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">這一輪下注沒有人還欠注時成立：一次看所有玩家，還在局內的每一位都已跟到最高注額、已全下，或已棄牌。</p>
+<p class="notes"><span class="label">注意</span> 放在玩家行動之後的轉換上：成立的那一邊進下一步，不成立的那一邊把回合交給下一位。填上「已行動」的數值名稱，還沒有人下注的那一輪才不會在每個人都輪到之前就結束。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Betting Round Over</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>players</code><span class="ftype">ActionActorParams</span><span class="tip">Whose bets are looked at. Usually every player.</span></li><li><code>betProperty</code><span class="ftype">string</span><span class="tip">Name of the value that adds up what a player has put in this round (the one PlaceBetAction keeps).</span></li><li><code>chipsProperty</code><span class="ftype">string</span><span class="tip">Name of the value that holds a player&#x27;s chips. A player with none left is all in.</span></li><li><code>foldedProperty</code><span class="ftype">string</span><span class="tip">Optional. A player whose value of this name is 1 or more has folded.</span></li><li><code>actedProperty</code><span class="ftype">string</span><span class="tip">Optional. A player whose value of this name is 1 or more has had a turn this round. Leave empty to not require it.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">德州撲克</dd>
+</dl></article>
+</section>
+<section class="group" id="group-9"><h2>改變牌面</h2>
+<article class="block" id="block-CardModificationEffect" data-edition="open" data-search="cardmodificationeffect 改變目標牌：設定花色，或把點數加減，可選擇超過範圍時循環。 applytype modificationtype targetsuit numbermodification wraparoundnumbers showchangelog useconditionalsuit sourcesuit">
+<div class="head"><span class="name"><a href="#block-CardModificationEffect">CardModificationEffect</a></span><span class="tag">卡片效果</span></div>
+<p class="summary">改變目標牌：設定花色，或把點數加減，可選擇超過範圍時循環。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Effect ▸ Card Modification</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>applyType</code><span class="ftype">EffectApplyType</span><span class="opts">選項: OnHolderOnce · OnHolderPerCard · OnCard</span></li><li><code>modificationType</code><span class="ftype">CardModificationType</span><span class="opts">選項: Suit · AddNumber · MinusNumber</span></li><li><code>targetSuit</code><span class="ftype">PokerSuit</span><span class="opts">選項: Spade · Heart · Diamond · Club · Joker · None</span></li><li><code>numberModification</code><span class="ftype">int</span></li><li><code>wrapAroundNumbers</code><span class="ftype">bool</span></li><li><code>showChangeLog</code><span class="ftype">bool</span></li><li><code>useConditionalSuit</code><span class="ftype">bool</span></li><li><code>sourceSuit</code><span class="ftype">PokerSuit</span><span class="opts">選項: Spade · Heart · Diamond · Club · Joker · None</span></li></ul></dd>
+</dl></article>
+<article class="block paid" id="block-TargetSpreadEffect" data-edition="paid" data-search="targetspreadeffect 卡片的點擊能力選好目標牌時，同一個牌堆裡相鄰指定格數內的牌也一起算進去。">
+<div class="head"><span class="name"><a href="#block-TargetSpreadEffect">TargetSpreadEffect</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">卡片的點擊能力選好目標牌時，同一個牌堆裡相鄰指定格數內的牌也一起算進去。</p>
+</article>
+</section>
+<section class="group" id="group-10"><h2>持續狀態</h2>
+<article class="block" id="block-BattleCounterCondition" data-edition="open" data-search="battlecountercondition 卡片特性用：指定的戰鬥計數（已打回合數、棄牌數等）與門檻比較成立時成立，也可設成每第 n 次。 counterkey modulo comparison threshold">
+<div class="head"><span class="name"><a href="#block-BattleCounterCondition">BattleCounterCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">卡片特性用：指定的戰鬥計數（已打回合數、棄牌數等）與門檻比較成立時成立，也可設成每第 N 次。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Battle Counter</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>counterKey</code><span class="ftype">string</span></li><li><code>modulo</code><span class="ftype">int</span><span class="tip">&gt; 1 時先對計數取餘數再比較(週期性觸發)。</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li><li><code>threshold</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-ApplyStatusEffect" data-edition="open" data-search="applystatuseffect 給持牌者或指定對象加上一個持續狀態，可設起始層數。 applytype statuseffect initialstacks usetargetoverride targetoverride defertoviewqueue popupplaybackdelay">
+<div class="head"><span class="name"><a href="#block-ApplyStatusEffect">ApplyStatusEffect</a></span><span class="tag">卡片效果</span></div>
+<p class="summary">給持牌者或指定對象加上一個持續狀態，可設起始層數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Effect ▸ Apply Status</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>applyType</code><span class="ftype">EffectApplyType</span><span class="opts">選項: OnHolderOnce · OnHolderPerCard · OnCard</span></li><li><code>statusEffect</code><span class="ftype">StatusSO</span></li><li><code>initialStacks</code><span class="ftype">int</span></li><li><code>useTargetOverride</code><span class="ftype">bool</span><span class="tip">When true, apply the status once to the holder resolved from targetOverride instead of following applyTargets[i].Owner. Use for self-buffs (damage reduction, heals, player-owned buffs) whose Modifier&#x27;s conditionCheckTarget points at a different deck.</span></li><li><code>targetOverride</code><span class="ftype">ActionActorParams</span></li><li><code>deferToViewQueue</code><span class="ftype">bool</span><span class="tip">When true and a source card is available, the status is applied at once (so it acts this round) but its icon is revealed through the view queue, in step with the card&#x27;s feedback. Previously this deferred the apply itself, which landed after scoring. Legacy note: defer StatusManager.AddStatus into the view queue as an &#x27;ApplyStatus&#x27; CardActionData so the card plays its apply-status feedback in lockstep with the buff icon appearing.</span></li><li><code>popupPlaybackDelay</code><span class="ftype">float</span><span class="tip">Delay between queued ApplyStatus items so multi-status applies pop one by one.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-BattleCounterStatusCondition" data-edition="open" data-search="battlecounterstatuscondition 狀態用：指定的戰鬥計數與門檻比較成立時成立；卡片特性要用同樣的判斷請用 battlecountercondition。 counterkey comparison threshold">
+<div class="head"><span class="name"><a href="#block-BattleCounterStatusCondition">BattleCounterStatusCondition</a></span><span class="tag">狀態觸發條件</span></div>
+<p class="summary">狀態用：指定的戰鬥計數與門檻比較成立時成立；卡片特性要用同樣的判斷請用 BattleCounterCondition。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Status ▸ Condition ▸ Battle Counter</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>counterKey</code><span class="ftype">string</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li><li><code>threshold</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-IncrementCounterAction" data-edition="open" data-search="incrementcounteraction 為指定名稱的戰鬥計數加值，可設條件：只在某個牌堆的數值等於指定文字時才加。 counterkey incrementamount actorparams conditionpropertyname conditionvalue">
+<div class="head"><span class="name"><a href="#block-IncrementCounterAction">IncrementCounterAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">為指定名稱的戰鬥計數加值，可設條件：只在某個牌堆的數值等於指定文字時才加。</p>
+<p class="notes"><span class="label">注意</span> 放在牌型判定之後，例如用來數打出幾次同花。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Status ▸ Increment Counter</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>counterKey</code><span class="ftype">string</span></li><li><code>incrementAmount</code><span class="ftype">int</span></li><li><code>actorParams</code><span class="ftype">ActionActorParams</span><span class="tip">If set, only increment when this property matches the condition value.</span></li><li><code>conditionPropertyName</code><span class="ftype">string</span></li><li><code>conditionValue</code><span class="ftype">string</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-ResetStatusAction" data-edition="open" data-search="resetstatusaction 清除所有狀態並重置戰鬥計數，讓重新開始的戰鬥從乾淨的狀態開始。">
+<div class="head"><span class="name"><a href="#block-ResetStatusAction">ResetStatusAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">清除所有狀態並重置戰鬥計數，讓重新開始的戰鬥從乾淨的狀態開始。</p>
+<p class="notes"><span class="label">注意</span> 放在戰鬥的起始狀態上。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Status ▸ Reset Statuses</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+</dl></article>
+<article class="block" id="block-TickStatusAction" data-edition="open" data-search="tickstatusaction 讓所有狀態經過一回合：執行每回合的效果、扣減剩餘回合數並移除到期的狀態。">
+<div class="head"><span class="name"><a href="#block-TickStatusAction">TickStatusAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">讓所有狀態經過一回合：執行每回合的效果、扣減剩餘回合數並移除到期的狀態。</p>
+<p class="notes"><span class="label">注意</span> 放在回合結束時。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Status ▸ Tick Status</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+</dl></article>
+<article class="block" id="block-TriggerStatusesAction" data-edition="open" data-search="triggerstatusesaction 觸發所有在指定時機（例如計分前、回合開始）生效的狀態；不會扣減剩餘回合數。 triggerphase">
+<div class="head"><span class="name"><a href="#block-TriggerStatusesAction">TriggerStatusesAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">觸發所有在指定時機（例如計分前、回合開始）生效的狀態；不會扣減剩餘回合數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Status ▸ Trigger Statuses</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>triggerPhase</code><span class="ftype">string</span></li></ul></dd>
+</dl></article>
+</section>
+<section class="group" id="group-11"><h2>戰鬥單位與傷害</h2>
+<article class="block paid" id="block-AbsorbDamageStatus" data-edition="paid" data-search="absorbdamagestatus 讓擁有者多一層先替血量承受傷害的護盾；疊加會加厚，用完就消失。">
+<div class="head"><span class="name"><a href="#block-AbsorbDamageStatus">AbsorbDamageStatus</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">讓擁有者多一層先替血量承受傷害的護盾；疊加會加厚，用完就消失。</p>
+</article>
+<article class="block paid" id="block-ChangeDamageTakenStatus" data-edition="paid" data-search="changedamagetakenstatus 擁有者承受的傷害減少若干百分比；填負數則是增加。多層會相加。">
+<div class="head"><span class="name"><a href="#block-ChangeDamageTakenStatus">ChangeDamageTakenStatus</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">擁有者承受的傷害減少若干百分比；填負數則是增加。多層會相加。</p>
+</article>
+<article class="block paid" id="block-SkipTurnStatus" data-edition="paid" data-search="skipturnstatus 持續期間擁有者無法行動。一般的行動會留到之後再做；蓄力之後的大招會被打斷。">
+<div class="head"><span class="name"><a href="#block-SkipTurnStatus">SkipTurnStatus</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">持續期間擁有者無法行動。一般的行動會留到之後再做；蓄力之後的大招會被打斷。</p>
+</article>
+<article class="block paid" id="block-DealDamageToEnemiesAction" data-edition="paid" data-search="dealdamagetoenemiesaction 對第一個還活著的敵人或所有敵人造成傷害：固定數值，加上某個儲存的數值（例如剛算出的分數）。">
+<div class="head"><span class="name"><a href="#block-DealDamageToEnemiesAction">DealDamageToEnemiesAction</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">對第一個還活著的敵人或所有敵人造成傷害：固定數值，加上某個儲存的數值（例如剛算出的分數）。</p>
+</article>
+<article class="block paid" id="block-EnemiesActAction" data-edition="paid" data-search="enemiesactaction 每個還活著的敵人執行先前預告的行動：套用效果，並對指定的對象造成傷害。">
+<div class="head"><span class="name"><a href="#block-EnemiesActAction">EnemiesActAction</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">每個還活著的敵人執行先前預告的行動：套用效果，並對指定的對象造成傷害。</p>
+</article>
+<article class="block paid" id="block-EnemiesChooseIntentsAction" data-edition="paid" data-search="enemieschooseintentsaction 每個還活著的敵人決定下一步並預告出來，讓玩家先看到再做決定。">
+<div class="head"><span class="name"><a href="#block-EnemiesChooseIntentsAction">EnemiesChooseIntentsAction</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">每個還活著的敵人決定下一步並預告出來，讓玩家先看到再做決定。</p>
+</article>
+<article class="block paid" id="block-SpawnEnemiesAction" data-edition="paid" data-search="spawnenemiesaction 讓列出的敵人以滿血上場，各自帶著自己的行動表。">
+<div class="head"><span class="name"><a href="#block-SpawnEnemiesAction">SpawnEnemiesAction</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">讓列出的敵人以滿血上場，各自帶著自己的行動表。</p>
+</article>
+<article class="block paid" id="block-CombatIntentSO" data-edition="paid" data-search="combatintentso 敵人的一招：傷害（固定值加上敵人攻擊力的一部分）、對自己、所有還活著的敵人或所有玩家套用的狀態，也可以指定它下一回合一定要出的招。">
+<div class="head"><span class="name"><a href="#block-CombatIntentSO">CombatIntentSO</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">敵人的一招：傷害（固定值加上敵人攻擊力的一部分）、對自己、所有還活著的敵人或所有玩家套用的狀態，也可以指定它下一回合一定要出的招。</p>
+</article>
+<article class="block paid" id="block-EnemySO" data-edition="paid" data-search="enemyso 給 spawnenemiesaction 用的敵人：血量、攻擊力，以及它照著出招的 intentplanso。">
+<div class="head"><span class="name"><a href="#block-EnemySO">EnemySO</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">給 SpawnEnemiesAction 用的敵人：血量、攻擊力，以及它照著出招的 IntentPlanSO。</p>
+</article>
+<article class="block paid" id="block-IntentPlanSO" data-edition="paid" data-search="intentplanso 敵人出招的順序：依序或隨機、後續招、血量低時改用的另一份清單，以及失去行動時怎麼處理。">
+<div class="head"><span class="name"><a href="#block-IntentPlanSO">IntentPlanSO</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">敵人出招的順序：依序或隨機、後續招、血量低時改用的另一份清單，以及失去行動時怎麼處理。</p>
+</article>
+</section>
+<section class="group" id="group-12"><h2>勝負</h2>
+<article class="block" id="block-EliminatePlayerAction" data-edition="open" data-search="eliminateplayeraction 淘汰一名玩家，由 actor 欄位指定是哪一位。 actor">
+<div class="head"><span class="name"><a href="#block-EliminatePlayerAction">EliminatePlayerAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">淘汰一名玩家，由 actor 欄位指定是哪一位。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Player ▸ Eliminate Player</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>actor</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+</dl></article>
+<article class="block paid" id="block-AllEnemiesDefeatedCondition" data-edition="paid" data-search="allenemiesdefeatedcondition 場上所有敵人的血量都歸零時成立，通常就是打贏戰鬥的條件；場上還沒有任何敵人時不成立。">
+<div class="head"><span class="name"><a href="#block-AllEnemiesDefeatedCondition">AllEnemiesDefeatedCondition</a></span><span class="tag paid">付費版</span></div>
+<p class="summary">場上所有敵人的血量都歸零時成立，通常就是打贏戰鬥的條件；場上還沒有任何敵人時不成立。</p>
+</article>
+<article class="block" id="block-EliminatedCountCondition" data-edition="open" data-search="eliminatedcountcondition 被淘汰的玩家數達到設定值時成立，例如填 1 表示一有人被淘汰就結束遊戲。 maxeliminatedplayercount">
+<div class="head"><span class="name"><a href="#block-EliminatedCountCondition">EliminatedCountCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">被淘汰的玩家數達到設定值時成立，例如填 1 表示一有人被淘汰就結束遊戲。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Eliminated Count</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>maxEliminatedPlayerCount</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-PlayerEliminatedCondition" data-edition="open" data-search="playereliminatedcondition 指定玩家已被 eliminateplayeraction 淘汰時成立；不看血量，也不看敵人。 subjectactorparams">
+<div class="head"><span class="name"><a href="#block-PlayerEliminatedCondition">PlayerEliminatedCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">指定玩家已被 EliminatePlayerAction 淘汰時成立；不看血量，也不看敵人。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Player Eliminated</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+</dl></article>
+</section>
+<section class="group" id="group-13"><h2>畫面表現</h2>
+<article class="block" id="block-RaiseViewEventAction" data-edition="open" data-search="raisevieweventaction 通知畫面播放指定名稱的表現（動畫或特效），不影響規則。 eventname">
+<div class="head"><span class="name"><a href="#block-RaiseViewEventAction">RaiseViewEventAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">通知畫面播放指定名稱的表現（動畫或特效），不影響規則。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Event ▸ Raise View Event</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>eventName</code><span class="ftype">string</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-RelayoutPileAction" data-edition="open" data-search="relayoutpileaction 依目前的內容重新排列指定牌堆在畫面上的位置；不移動任何牌，也不影響規則。 actorparams">
+<div class="head"><span class="name"><a href="#block-RelayoutPileAction">RelayoutPileAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">依目前的內容重新排列指定牌堆在畫面上的位置；不移動任何牌，也不影響規則。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Deck ▸ Relayout Pile</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>actorParams</code><span class="ftype">ActionActorParams</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-UpdateRankCategoryViewAction" data-edition="open" data-search="updaterankcategoryviewaction 通知畫面顯示玩家目前的牌型名稱。 actorparams propertyname">
+<div class="head"><span class="name"><a href="#block-UpdateRankCategoryViewAction">UpdateRankCategoryViewAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">通知畫面顯示玩家目前的牌型名稱。</p>
+<p class="notes"><span class="label">注意</span> 放在 CombineEvalScoreAction 之後，牌型是它存下來的。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Update Rank Category View</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>actorParams</code><span class="ftype">ActionActorParams</span></li><li><code>propertyName</code><span class="ftype">string</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">PatternEval</dd>
+</dl></article>
+</section>
+<section class="group" id="group-14"><h2>數值讀寫</h2>
+<article class="block" id="block-HolderPropertyCondition" data-edition="open" data-search="holderpropertycondition 指定對象身上的某個整數數值（例如能量）與設定的數字比較成立時成立。 holder match valuekey comparison threshold">
+<div class="head"><span class="name"><a href="#block-HolderPropertyCondition">HolderPropertyCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">指定對象身上的某個整數數值（例如能量）與設定的數字比較成立時成立。</p>
+<p class="notes"><span class="label">注意</span> 它決定的是卡片效果會不會發動，不是這張牌能不能打出；要擋住出牌，請在流程上用 CompareValueCondition。從沒設定過的數值視為 0。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Holder Property</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>holder</code><span class="ftype">ActionActorParams</span></li><li><code>match</code><span class="ftype">HolderMatch</span><span class="tip">First: only the first chosen holder. Any: one passing holder is enough. All: every holder must pass.</span><span class="opts">選項: First · Any · All</span></li><li><code>valueKey</code><span class="ftype">string</span><span class="tip">Name of the whole-number value to read, e.g. Energy.</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li><li><code>threshold</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-HolderPropertyRatioCondition" data-edition="open" data-search="holderpropertyratiocondition 指定對象的某個數值佔上限的百分比（預設是血量）與門檻的比較成立時成立。 holder match valuekey maxkey comparison percent">
+<div class="head"><span class="name"><a href="#block-HolderPropertyRatioCondition">HolderPropertyRatioCondition</a></span><span class="tag">卡片條件</span></div>
+<p class="summary">指定對象的某個數值佔上限的百分比（預設是血量）與門檻的比較成立時成立。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ Modifier ▸ Condition ▸ Holder Property Ratio</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>holder</code><span class="ftype">ActionActorParams</span></li><li><code>match</code><span class="ftype">HolderMatch</span><span class="opts">選項: First · Any · All</span></li><li><code>valueKey</code><span class="ftype">string</span></li><li><code>maxKey</code><span class="ftype">string</span></li><li><code>comparison</code><span class="ftype">ComparisonOp</span><span class="opts">選項: Equal · NotEqual · GreaterThan · GreaterThanOrEqual · LessThan · LessThanOrEqual</span></li><li><code>percent</code><span class="ftype">int</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-ChangeValueAction" data-edition="open" data-search="changevalueaction 改變指定對象身上的數值：加、減、乘、除、設定或乘上千分比，數量可以手填，也可以取自另一個數值；「設定」成另一個數值時任何型別都能複製。 subjectactorparams propertyname propertyvalueaction valuesource numberkind propertyvalue decimalvalue refactor refactorpropertyname">
+<div class="head"><span class="name"><a href="#block-ChangeValueAction">ChangeValueAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">改變指定對象身上的數值：加、減、乘、除、設定或乘上千分比，數量可以手填，也可以取自另一個數值；「設定」成另一個數值時任何型別都能複製。</p>
+<p class="notes"><span class="label">注意</span> 還不存在的數值從 0 開始。除以 0 時數值維持不變。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Value ▸ Change Value</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Whose value changes. Every chosen player or pile is changed.</span></li><li><code>propertyName</code><span class="ftype">string</span><span class="tip">Name of the value to change.</span></li><li><code>propertyValueAction</code><span class="ftype">NumberModifyType</span><span class="tip">How the value changes. Scale is per-mille: 1500 = ×1.5.</span><span class="opts">選項: Add · Minus · Multiply · Divide · Set · ScalePermille</span></li><li><code>valueSource</code><span class="ftype">ValueSource</span><span class="tip">Typed Number: use the number below. Another Value: read the amount from a value on another player or pile.</span><span class="opts">選項: TypedNumber · AnotherValue</span></li><li><code>numberKind</code><span class="ftype">ValueNumberKind</span><span class="tip">Typed Number only. Whole: the value is a whole number. Decimal: the value is a decimal.</span><span class="opts">選項: Whole · Decimal</span></li><li><code>propertyValue</code><span class="ftype">int</span><span class="tip">The typed whole number.</span></li><li><code>decimalValue</code><span class="ftype">float</span><span class="tip">The typed decimal, used when Number Kind is Decimal.</span></li><li><code>refActor</code><span class="ftype">ActionActorParams</span><span class="tip">Another Value only: who holds the amount.</span></li><li><code>refActorPropertyName</code><span class="ftype">string</span><span class="tip">Another Value only: name of the value that holds the amount.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、瘋狂八、德州撲克</dd>
+</dl></article>
+<article class="block" id="block-SetValueFromGameAction" data-edition="open" data-search="setvaluefromgameaction 把指定對象的數值設成某個來源提供的全局數字，例如還在場上的玩家人數。 subjectactorparams propertyname provider">
+<div class="head"><span class="name"><a href="#block-SetValueFromGameAction">SetValueFromGameAction</a></span><span class="tag">流程動作</span></div>
+<p class="summary">把指定對象的數值設成某個來源提供的全局數字，例如還在場上的玩家人數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Action ▸ Value ▸ Set Value From Game</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span></li><li><code>propertyName</code><span class="ftype">string</span></li><li><code>provider</code><span class="ftype">SystemPropertyProviderSO</span><span class="tip">Strategy that computes the system-derived value to write. Add your own by subclassing SystemPropertyProviderSO — no engine edit needed.</span></li></ul></dd>
+</dl></article>
+<article class="block" id="block-CompareValueCondition" data-edition="open" data-search="comparevaluecondition 所有指定對象身上的數值，與這裡填的數字或另一個儲存的數值比較（大於、小於、等於）都成立時成立。 subjectactorparams propertyname comparetype comparewith numberkind propertyvalue decimalvalue controlactorparams controlpropertyname">
+<div class="head"><span class="name"><a href="#block-CompareValueCondition">CompareValueCondition</a></span><span class="tag">流程條件</span></div>
+<p class="summary">所有指定對象身上的數值，與這裡填的數字或另一個儲存的數值比較（大於、小於、等於）都成立時成立。</p>
+<p class="notes"><span class="label">注意</span> 和手填的數字比時，沒有這個數值的對象不成立；和另一個數值比時，不存在的數值視為 0。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ Compare Value</code></dd>
+<dt class="label">欄位</dt>
+<dd><ul class="fields"><li><code>subjectActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Whose value is checked. Every chosen player or pile has to pass.</span></li><li><code>propertyName</code><span class="ftype">string</span><span class="tip">Name of the value to check.</span></li><li><code>compareType</code><span class="ftype">ComparePatternType</span><span class="opts">選項: None · PointLarger · PointEqual · PointSmaller</span></li><li><code>compareWith</code><span class="ftype">ValueSource</span><span class="tip">Typed Number: compare with the number below. Another Value: compare with a value on another player or pile.</span><span class="opts">選項: TypedNumber · AnotherValue</span></li><li><code>numberKind</code><span class="ftype">ValueNumberKind</span><span class="tip">Typed Number only. Whole: the value is a whole number. Decimal: the value is a decimal.</span><span class="opts">選項: Whole · Decimal</span></li><li><code>propertyValue</code><span class="ftype">int</span><span class="tip">The typed whole number.</span></li><li><code>decimalValue</code><span class="ftype">float</span><span class="tip">The typed decimal, used when Number Kind is Decimal.</span></li><li><code>controlActorParams</code><span class="ftype">ActionActorParams</span><span class="tip">Another Value only: who holds the value to compare with (its first pile).</span></li><li><code>controlPropertyName</code><span class="ftype">string</span><span class="tip">Another Value only: name of the value to compare with.</span></li></ul></dd>
+<dt class="label">用到它的範例</dt><dd class="samples">21 點、德州撲克、HighCard</dd>
+</dl></article>
+<article class="block" id="block-AlivePlayerCountProviderSO" data-edition="open" data-search="aliveplayercountproviderso 提供還沒被淘汰的玩家人數。">
+<div class="head"><span class="name"><a href="#block-AlivePlayerCountProviderSO">AlivePlayerCountProviderSO</a></span><span class="tag">系統數值來源</span></div>
+<p class="summary">提供還沒被淘汰的玩家人數。</p>
+<dl>
+<dt class="label">建立選單</dt><dd><code>Create ▸ DEAL ▸ FSM ▸ System Property ▸ Alive Player Count</code></dd>
+<dt class="label">欄位</dt>
+<dd>沒有欄位</dd>
+</dl></article>
+</section>
+</main>
+<footer><div class="wrap">內容取自 DEAL 開源版的積木目錄（Documentation/Catalog/blocks.json）與套件文件。</div></footer>
+<script src="blocks.js"></script>
+</body>
+</html>

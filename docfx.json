@@ -38,7 +38,7 @@
     ],
     "resource": [
       {
-        "files": ["images/**"]
+        "files": ["images/**", "wiki/**"]
       }
     ],
     "overwrite": [

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從哪裡開始 · DEAL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav"><nav class="wrap"><span class="brand">DEAL</span><a href="index.html" aria-current="page">從哪裡開始</a><a href="blocks.html">積木 Wiki</a><a class="lang" href="en/index.html">English</a></nav></header>
+<main class="wrap">
+<h1>從哪裡開始</h1>
+<p class="lead">DEAL 是做回合制卡牌遊戲的 Unity 框架：遊戲流程是一張看得見的狀態圖，卡片是資料資產，分數走「基礎分 × 倍率」。下面六步的順序和套件裡的 <code>Documentation/QUICKSTART.md</code> 一樣：先裝好，玩一個做好的遊戲，看懂它怎麼做的，改一條規則，再做一個自己的小遊戲。</p>
+<ol class="steps">
+<li><h2>安裝開源版</h2>
+<p>DEAL 是一個 Unity 套件：套件名稱 <code>mustaverse.studio.deal</code>，版本 3.0.0，需要 Unity 2021.3 以上，會一起帶入 TextMeshPro（<code>com.unity.textmeshpro</code>）和 Input System（<code>com.unity.inputsystem</code>）。在 <code>Package Manager ▸ + ▸ Add package from git URL…</code> 加入（網址寫在套件的 <code>Documentation/QUICKSTART.md</code> 第 1 節），或把套件資料夾複製到專案的 <code>Packages/</code> 底下。</p>
+<p>接著打開 <code>Tools ▸ DEAL ▸ Project Setup</code>。新專案還少三件範例場景需要的東西，它會列出來，前兩件可以一鍵補上：</p>
+<ul class="pathlist">
+<li>文字資源：沒有的話每個文字都會變成洋紅色方塊。也可以用 <code>Window ▸ TextMeshPro ▸ Import TMP Essential Resources</code> 匯入。</li>
+<li>Input System 套件：沒有的話範例場景少一個腳本，按鈕點不動。</li>
+<li>Active Input Handling 設成 Both（或 Input System）：在 <code>Edit ▸ Project Settings ▸ Player ▸ Other Settings ▸ Active Input Handling</code>，改完 Unity 會重新啟動編輯器。</li>
+</ul>
+</li>
+<li><h2>玩一個做好的遊戲</h2>
+<p>在 <code>Package Manager ▸ DEAL ▸ Samples</code> 匯入「DEAL Samples」，範例會放到 <code>Assets/Samples/DEAL/&lt;版本&gt;/DEAL Samples/</code>。打開 <code>Blackjack/Blackjack.unity</code> 按 Play：先下注，再要牌、停牌或加倍，和莊家比。21 點全部用框架的積木組成，沒有自己的腳本。</p>
+<p>遊戲執行時打開 <code>Tools ▸ DEAL ▸ Table</code>：不用任何美術，就能看到每個牌堆、每張牌、存著的數值和目前的流程狀態，它會跟著遊戲走，並標出剛剛變了什麼。</p>
+<p>其他範例：</p>
+<ul class="pathlist">
+<li><code>CrazyEights/CrazyEights.unity</code>：瘋狂八，你和三位電腦玩家，接上一張牌的花色或點數，有萬用的 8、抽兩張、跳過和反轉，先出完手牌的人贏。</li>
+<li><code>TexasHoldem/TexasHoldem.unity</code>：德州撲克，四個座位，大小盲、四輪下注和攤牌。</li>
+<li><code>HighCard.unity</code>、<code>CardChange.unity</code>、<code>PatternEval.unity</code>：較早的小範例，示範發牌、改花色與點數、牌型判定，共用 <code>LegacyCasino/</code> 裡的撲克牌和流程。</li>
+</ul>
+<p>每個範例資料夾都有一份 <code>README.md</code>，寫它示範什麼、用了哪些積木。積木 Wiki 的每一塊積木也會列出哪些範例用到它。</p>
+</li>
+<li><h2>用設計板讀懂它</h2>
+<p>21 點的所有資料都在 <code>Blackjack/DataSO/</code>：遊戲資料 <code>Blackjack_GlobalInfo</code>、牌源 <code>Blackjack_Shoe</code>、流程 <code>Blackjack_Flow</code>，以及 <code>State/</code>、<code>Action/</code>、<code>Condition/</code> 裡設定好的狀態和積木。</p>
+<p>最容易讀的方式是設計板：打開 <code>Tools ▸ DEAL ▸ Game Info</code>，按視窗最上面的「Open the Design Board — 開啟設計板」。目前的場景裡有遊戲的話，設計板會直接顯示它；沒有的話在設計板上選 <code>Blackjack_GlobalInfo</code>。四個分頁：</p>
+<ul class="pathlist">
+<li>牌桌：桌上有哪些牌源、牌堆和座位，哪些牌有特殊效果；遊戲執行時顯示即時張數和輪到誰。</li>
+<li>流程：把流程畫成圖，每個狀態用白話寫出進入時做什麼、接著往哪走。</li>
+<li>積木：所有積木依「想做什麼」分組，可以搜尋。</li>
+<li>檢查：容易犯、又不容易看出來的錯誤。</li>
+</ul>
+</li>
+<li><h2>改一條規則</h2>
+<p>規則就是資產上的欄位。試試這兩個：</p>
+<ul class="pathlist">
+<li>一開始拿更多籌碼：選 <code>Action/Player_StartsWith100</code>（一個 <code>ChangeValueAction</code>），把 Property Value 改成 500。</li>
+<li>讓莊家早一點停牌：選 <code>Condition/DealerHas17OrMore</code>（一個 <code>ScoreMatchesNumberCondition</code>），把規則裡的 Match Score 改成 16。</li>
+</ul>
+<p>再按一次 Play。沒有改程式，也不用重新編譯。</p>
+</li>
+<li><h2>做一個自己的小遊戲</h2>
+<p>每個 DEAL 遊戲的形狀都和 21 點一樣。在 Project 視窗按右鍵 ▸ <code>Create ▸ DEAL ▸ …</code> 建立：</p>
+<ul class="pathlist">
+<li>卡片：<code>Create ▸ DEAL ▸ Data ▸ Card</code>。範例裡 <code>LegacyCasino/CommonSO/PokerCardSO/</code> 的 52 張撲克牌可以直接用。</li>
+<li>牌源：<code>Create ▸ DEAL ▸ Data ▸ Tile</code>，放哪些牌、洗不洗、抽完了怎麼辦。<code>LegacyCasino/CommonSO/BasicTileSO</code> 放了全部 52 張。</li>
+<li>牌堆：<code>Create ▸ DEAL ▸ Data ▸ Deck</code>，每一種牌堆一個：手牌、棄牌堆、桌面。</li>
+<li>狀態：<code>Create ▸ DEAL ▸ FSM ▸ State</code>，一回合的每一步一個，裡面放 <code>Create ▸ DEAL ▸ FSM ▸ Action ▸ …</code> 的積木。</li>
+<li>流程：<code>Create ▸ DEAL ▸ FSM ▸ State Machine</code>，每個狀態一條轉換：從哪個狀態出發、檢查哪些條件（<code>Create ▸ DEAL ▸ FSM ▸ Condition ▸ …</code>）、成立和不成立各往哪走。</li>
+<li>遊戲：<code>Create ▸ DEAL ▸ Data ▸ Global Info</code>，玩家人數、每位玩家的牌堆、共用的牌堆、牌源和流程。</li>
+</ul>
+<p>最後打開 <code>Tools ▸ DEAL ▸ New Table Scene</code>，選遊戲資料（Global Info），設定座位數、畫面方向和種子，按「建立」。它會依遊戲資料建一張可以玩的牌桌：每位玩家一個座位、一手牌，加上遊戲的公用牌堆和抽牌堆，其餘座位由電腦玩家補上。按 Play，再用設計板檢查流程、用 Table 視窗看它跑。</p>
+<p class="note">直向畫面還只是初稿：座位還沒有配合它擺好，用之前請先看過場景。</p>
+</li>
+<li><h2>找積木</h2>
+<p>這個網站的 <a href="blocks.html">積木 Wiki</a> 列出所有積木，可以搜尋。套件裡也有同樣的目錄，都是從程式碼產生的：</p>
+<ul class="pathlist">
+<li><code>Documentation/BLOCKS.zh-TW.md</code>、<code>Documentation/BLOCKS.md</code>：給人看的積木目錄。</li>
+<li><code>Documentation/Catalog/blocks.json</code>：給工具和 AI agent 讀的同一份目錄。</li>
+<li><code>Documentation/QUICKSTART.md</code>：上面這幾步的完整版，還有計分、數值、隨機和自己寫積木（英文）。</li>
+<li><code>Documentation/DESIGNER_WALKTHROUGHS.zh-TW.md</code>：拿六款常見卡牌遊戲，從規則走到「誰贏」。</li>
+</ul>
+</li>
+</ol>
+</main>
+<footer><div class="wrap">內容取自 DEAL 開源版的積木目錄（Documentation/Catalog/blocks.json）與套件文件。</div></footer>
+</body>
+</html>

@@ -3,3 +3,5 @@
 - name: Documentation
   href: api/
   homepage: api/index.md
+- name: Block Wiki
+  href: wiki/index.html
