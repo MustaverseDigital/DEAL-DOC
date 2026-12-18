@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD 工具 · DEAL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav"><nav class="wrap"><span class="brand">DEAL</span><a href="index.html">從哪裡開始</a><a href="blocks.html">積木 Wiki</a><a href="prd.html" aria-current="page">PRD 工具</a><a class="lang" href="en/index.html">English</a></nav></header>
+<main class="wrap">
+<h1>PRD 工具</h1>
+<p class="lead">回答八個關於規則的問題，下面會整理出設計摘要：規則、流程，以及哪些部分開源版的積木做得到、哪些需要付費版、哪些目錄裡沒有要自己寫。所有內容都只在這個頁面裡計算，不會送出。</p>
+<div class="examples" id="examples"></div>
+<form id="prd-form" autocomplete="off" onsubmit="return false"></form>
+<div class="summary-box" id="prd-summary" aria-live="polite"></div>
+<div class="actions"><button type="button" class="btn primary" id="btn-md">下載 Markdown</button></div>
+<section class="agent">
+<h2>交給你自己的 AI agent</h2>
+<p class="muted">把下面這段文字貼給你自己的 AI agent，它會照設計摘要，用開源版的積木目錄和範例把遊戲組起來。</p>
+<textarea id="agent-text" readonly aria-label="給 AI agent 的說明"></textarea>
+<div class="actions"><button type="button" class="btn" id="btn-copy">複製</button><span class="muted" id="copy-note"></span></div>
+</section>
+<div class="actions"><button type="button" class="btn" disabled>兌換建置計畫（付費，尚未開放）</button></div>
+</main>
+<footer><div class="wrap">內容取自 DEAL 開源版的積木目錄（Documentation/Catalog/blocks.json）與套件文件。</div></footer>
+<script src="prd-data.js"></script>
+<script src="prd-logic.js"></script>
+<script src="prd.js"></script>
+</body>
+</html>
